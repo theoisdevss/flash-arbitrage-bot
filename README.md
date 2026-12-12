@@ -8,6 +8,17 @@ Read-only research and simulation for Base. Simulated principal: 10,000 USDC.
 - `preflight.py` checks Base RPC chain identity, latest block, canonical USDC/WETH contract code, and sequential quote availability. It explicitly reports atomic execution readiness as false.
 - Never treat a positive quote estimate as realized or executable profit.
 
+## Aave flash-loan probe (local fork only)
+
+A minimal Solidity probe now targets the official Aave V3 Base Pool address from the Aave address book. The Foundry test forks Base, requests a 10,000 USDC `flashLoanSimple`, validates the callback, and verifies repayment of principal plus the premium. It funds only the fee buffer in the local fork state.
+
+This is a lender callback/repayment test only: it does **not** execute either swap, prove arbitrage profitability, deploy a contract, or send a transaction to Base. GitHub Actions runs it with `forge test --fork-url`; there is no `forge script --broadcast` step.
+
+Run locally (requires Foundry and a Base RPC URL):
+```bash
+BASE_RPC_URL=https://mainnet.base.org forge test --fork-url "$BASE_RPC_URL" --match-path test/FlashLoanProbe.t.sol -vvv
+```
+
 ## Run locally
 ```bash
 python -m pip install -r requirements.txt
