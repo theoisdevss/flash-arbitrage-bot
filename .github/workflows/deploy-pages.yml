@@ -6,8 +6,6 @@ on:
     paths-ignore:
       - 'data/**'
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -16,7 +14,7 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
