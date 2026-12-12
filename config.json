@@ -1,0 +1,18 @@
+{
+  "network": "base",
+  "principal_usdc": 10000,
+  "flash_loan_fee_bps": 5,
+  "poll_interval_minutes": 60,
+  "max_quote_age_seconds": 120,
+  "simulation_only": true,
+  "execution_enabled": false,
+  "routes": [
+    {
+      "name": "USDC-WETH-USDC",
+      "token_in": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token_mid": "0x4200000000000000000000000000000000000006",
+      "decimals_in": 6,
+      "decimals_mid": 18
+    }
+  ]
+}
