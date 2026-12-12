@@ -36,9 +36,23 @@ def quote(token_in: str, token_out: str, amount: str) -> dict[str, Any]:
     amount_out = summary.get("amountOut") or data.get("amountOut")
     if amount_out is None:
         raise RuntimeError(f"Quote response missing amountOut: {payload}")
+    sources = set()
+    def collect_sources(value: Any) -> None:
+        if isinstance(value, dict):
+            for key in ("exchange", "exchangeName", "dex", "poolType"):
+                candidate = value.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    sources.add(candidate.strip())
+            for child in value.values():
+                collect_sources(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect_sources(child)
+    collect_sources(summary.get("swaps") or data.get("swaps") or [])
     return {
         "amount_out": str(amount_out),
         "gas_usd": str(data.get("gasUsd") or summary.get("gasUsd") or "0"),
+        "dex_sources": sorted(sources),
         "raw": payload,
     }
 
@@ -51,6 +65,7 @@ def run_route(route: dict[str, Any], principal: Decimal, fee_bps: Decimal) -> di
     final_amount = Decimal(second["amount_out"]) / (Decimal(10) ** d_in)
     fee = principal * fee_bps / Decimal(10000)
     gas = Decimal(first["gas_usd"]) + Decimal(second["gas_usd"])
+    dex_sources = sorted(set(first.get("dex_sources", []) + second.get("dex_sources", [])))
     net = final_amount - principal - fee - gas
     return {
         "route": route["name"],
@@ -62,7 +77,9 @@ def run_route(route: dict[str, Any], principal: Decimal, fee_bps: Decimal) -> di
         "net_estimate_usdc": str(net),
         "net_return_percent": str(net / principal * 100),
         "status": "positive_estimate_only" if net > 0 else "not_profitable_after_estimated_costs",
-        "quote_method": "two sequential quotes; not an atomic flash-loan simulation",
+        "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
+        "dex_sources": dex_sources,
+        "quote_method": "two sequential aggregate quotes; not an atomic flash-loan simulation",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
