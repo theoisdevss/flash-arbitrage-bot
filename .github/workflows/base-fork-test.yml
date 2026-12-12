@@ -1,0 +1,27 @@
+name: Base fork flash-loan probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "foundry.toml"
+      - "src/**"
+      - "test/**"
+      - ".github/workflows/base-fork-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  aave-flashloan-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_RPC_URL: https://mainnet.base.org
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run local Base fork test (no broadcast)
+        run: forge test --fork-url "$BASE_RPC_URL" --match-path test/FlashLoanProbe.t.sol -vvv
