@@ -1,0 +1,36 @@
+name: Base read-only preflight
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "preflight.py"
+      - ".github/workflows/preflight.yml"
+      - "requirements.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Base RPC and quotes (read-only)
+        run: python preflight.py | tee preflight-result.json
+      - name: Save preflight report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base-preflight-result
+          path: preflight-result.json
+          if-no-files-found: warn
+          retention-days: 7
