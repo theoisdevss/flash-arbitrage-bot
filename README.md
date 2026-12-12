@@ -22,3 +22,5 @@ python monitor.py
 
 ## Cloud monitoring
 GitHub Actions runs on an hourly schedule (best-effort; not guaranteed real-time or always-on). Each run stores the latest result and keeps up to 500 history rows in the repository, plus a 7-day run artifact.
+
+Dashboard workflow is also triggered by code changes outside the generated `data/` folder, so the data-only commit does not create a loop.
