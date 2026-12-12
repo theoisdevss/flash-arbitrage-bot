@@ -6,7 +6,7 @@ import {FlashLoanProbe} from "../src/FlashLoanProbe.sol";
 interface Vm {
     function createSelectFork(string calldata url) external returns (uint256 forkId);
     function envString(string calldata name) external returns (string memory value);
-    function deal(address token, address to, uint256 give) external;
+    function deal(address token, address to, uint256 give, bool adjust) external;
 }
 
 interface IAavePoolView {
@@ -36,7 +36,7 @@ contract FlashLoanProbeForkTest {
 
         // Fund ONLY the fee buffer in the local fork state; no real funds move.
         uint256 feeBuffer = premium + 1e6;
-        vm.deal(BASE_USDC, address(receiver), feeBuffer);
+        vm.deal(BASE_USDC, address(receiver), feeBuffer, false);
 
         receiver.start(amount);
 
