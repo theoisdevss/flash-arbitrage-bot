@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "route": "USDC-WETH-USDC",
+    "principal_usdc": "10000",
+    "intermediate_weth": "6.8531458486192408",
+    "final_usdc": "9998.068692",
+    "flash_fee_estimate_usdc": "5",
+    "gas_estimate_usd": "0.026733370720347225",
+    "net_estimate_usdc": "-6.958041370720347225",
+    "net_return_percent": "-0.0695804137072034722500",
+    "status": "not_profitable_after_estimated_costs",
+    "quote_method": "two sequential quotes; not an atomic flash-loan simulation",
+    "timestamp_utc": "2026-12-12T08:05:46Z",
+    "github_run_id": "48950373229",
+    "github_run_number": "3"
+  }
+]
