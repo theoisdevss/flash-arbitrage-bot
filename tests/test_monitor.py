@@ -13,7 +13,7 @@ class MonitorTests(unittest.TestCase):
     def test_route_calculates_fee_and_gas(self, mocked_quote):
         mocked_quote.side_effect = [
             {"amount_out": "7000000000000000000", "gas_usd": "0.02"},
-            {"amount_out": "10080000000", "gas_usd": "0.03"},
+            {"amount_out": "10008000000", "gas_usd": "0.03"},
         ]
         route = {
             "name": "test",
