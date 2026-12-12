@@ -23,5 +23,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
+      - name: Install pinned forge-std test helpers
+        run: forge install foundry-rs/forge-std@v1.9.7 --no-commit
       - name: Run local Base fork test (no broadcast)
         run: forge test --fork-url "$BASE_RPC_URL" --match-path test/FlashLoanProbe.t.sol -vvv
