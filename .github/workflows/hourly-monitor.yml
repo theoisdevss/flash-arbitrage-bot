@@ -1,6 +1,10 @@
 name: Hourly read-only quote monitor
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data/**'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
