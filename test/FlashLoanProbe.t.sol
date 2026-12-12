@@ -16,7 +16,7 @@ contract FlashLoanProbeForkTest is Test {
     address private constant BASE_AAVE_V3_POOL =
         0xA238Dd80C259a72e81d7e4664a9801593F98d1c5;
     address private constant BASE_USDC =
-        0x833589fCD6eDb6E08f4c7C32D4F71b54bdA02913;
+        0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
 
     function testAaveFlashLoanCallbackAndRepaymentOnBaseFork() public {
         vm.createSelectFork(vm.envString("BASE_RPC_URL"));
