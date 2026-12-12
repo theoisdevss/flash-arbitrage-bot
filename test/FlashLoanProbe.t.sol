@@ -27,7 +27,7 @@ contract FlashLoanProbeForkTest is Test {
 
         FlashLoanProbe receiver = new FlashLoanProbe(BASE_AAVE_V3_POOL, BASE_USDC);
 
-        // Fund ONLY the fee buffer in local fork state; no real funds move.
+        // Seed ONLY the fee buffer in local fork state; no real funds move.
         uint256 feeBuffer = premium + 1e6;
         deal(BASE_USDC, address(receiver), feeBuffer);
 
