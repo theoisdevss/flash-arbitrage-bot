@@ -5,7 +5,7 @@ Read-only research and simulation for Base. Simulated principal: 10,000 USDC.
 ## Current safety boundary
 - No wallet connection, private keys, signing, approvals by a user, transaction submission, or live execution.
 - The scheduled monitor obtains sequential KyberSwap quotes. These are not an atomic flash-loan simulation and do not establish executable profit.
-- The cross-DEX scanner requests source-filtered quotes for Uniswap V3, Aerodrome, PancakeSwap V3, and SushiSwap V3, then compares buy-on-A / sell-on-B routes in both directions. It accepts a leg only when the returned quote identifies the requested source.
+- The cross-DEX scanner requests source-filtered quotes using KyberSwap's official DEX IDs: `uniswapv3`, `aerodrome-cl`, `pancake-v3`, and `sushiswap-v3`. It compares buy-on-A / sell-on-B routes in both directions and accepts a leg only when the returned API route confirms the requested source.
 - KyberSwap's API documents `includedSources` as a DEX-source filter. The configured source identifiers are runtime-validated against the returned route; unavailable or mismatched sources are reported as errors, not silently treated as valid.
 - `preflight.py` checks Base RPC chain identity, latest block, canonical USDC/WETH contract code, and sequential quote availability. It explicitly reports atomic execution readiness as false.
 - Never treat a positive quote estimate as realized or executable profit.
