@@ -195,6 +195,43 @@ def run_cross_dex_comparison(
     }
 
 
+
+def run_triangle_route(route, intermediate, principal, fee_bps):
+    """Read-only USDC -> intermediate -> WETH -> USDC quote estimate."""
+    d_usdc = int(route["decimals_in"])
+    d_weth = int(route["decimals_mid"])
+    d_mid = int(intermediate["decimals"])
+    usdc = route["token_in"]
+    weth = route["token_mid"]
+    mid = intermediate["address"]
+    first = quote(usdc, mid, raw_amount(principal, d_usdc))
+    second = quote(mid, weth, first["amount_out"])
+    third = quote(weth, usdc, second["amount_out"])
+    final_amount = Decimal(third["amount_out"]) / (Decimal(10) ** d_usdc)
+    mid_amount = Decimal(first["amount_out"]) / (Decimal(10) ** d_mid)
+    weth_amount = Decimal(second["amount_out"]) / (Decimal(10) ** d_weth)
+    fee = principal * fee_bps / Decimal(10000)
+    gas = sum((Decimal(x.get("gas_usd", "0")) for x in (first, second, third)), Decimal("0"))
+    net = final_amount - principal - fee - gas
+    return {
+        "route": "USDC-" + intermediate["symbol"] + "-WETH-USDC",
+        "path": ["USDC", intermediate["symbol"], "WETH", "USDC"],
+        "intermediate_amount": str(mid_amount),
+        "intermediate_symbol": intermediate["symbol"],
+        "weth_amount": str(weth_amount),
+        "final_usdc": str(final_amount),
+        "flash_fee_estimate_usdc": str(fee),
+        "gas_estimate_usd": str(gas),
+        "net_estimate_usdc": str(net),
+        "net_return_percent": str(net / principal * 100),
+        "status": "positive_estimate_only" if net > 0 else "not_profitable_after_estimated_costs",
+        "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
+        "dex_sources_by_leg": [first.get("dex_sources", []), second.get("dex_sources", []), third.get("dex_sources", [])],
+        "quote_method": "three sequential aggregate quotes; not an atomic flash-loan simulation",
+        "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
 def main() -> int:
     config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     if config.get("simulation_only") is not True or config.get("execution_enabled") is not False:
@@ -203,6 +240,7 @@ def main() -> int:
     fee_bps = Decimal(str(config["flash_loan_fee_bps"]))
     results = []
     comparisons = []
+    triangle_results = []
     sources = config.get("dex_sources", [])
     for route in config["routes"]:
         try:
@@ -211,12 +249,18 @@ def main() -> int:
             results.append({"route": route.get("name", "unknown"), "status": "quote_error", "error": str(exc), "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         if sources:
             comparisons.append(run_cross_dex_comparison(route, principal, fee_bps, sources))
+        for intermediate in config.get("triangle_intermediates", []):
+            try:
+                triangle_results.append(run_triangle_route(route, intermediate, principal, fee_bps))
+            except (requests.RequestException, RuntimeError, KeyError, InvalidOperation) as exc:
+                triangle_results.append({"route": "USDC-" + intermediate.get("symbol", "unknown") + "-WETH-USDC", "status": "quote_error", "error": str(exc), "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     output = {
         "network": config["network"],
         "simulation_only": True,
         "execution_enabled": False,
         "results": results,
         "cross_dex_comparisons": comparisons,
+        "triangle_comparisons": triangle_results,
     }
     print(json.dumps(output, indent=2))
     return 0 if results else 1
