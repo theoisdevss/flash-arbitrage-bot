@@ -53,7 +53,7 @@ class MonitorTests(unittest.TestCase):
             {("uniswapv3", "aerodrome"), ("aerodrome", "uniswapv3")},
         )
         self.assertEqual(mocked_quote.call_count, 4)
-        self.assertIn("not an atomic", result["warning"])
+        self.assertIn("not atomic", result["warning"])
 
     @patch("monitor.quote")
     def test_cross_dex_rejects_unconfirmed_source_filter(self, mocked_quote):
