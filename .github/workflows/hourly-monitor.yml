@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - research/cross-dex-scanner
+      - research/triangle-route-scanner
     paths:
       - "monitor.py"
       - "config.json"
