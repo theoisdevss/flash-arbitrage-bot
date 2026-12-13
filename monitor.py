@@ -30,12 +30,26 @@ def quote(
     if included_source:
         # KyberSwap documents includedSources as a comma-separated DEX filter.
         params["includedSources"] = included_source
-    response = requests.get(
-        API,
-        params=params,
-        headers={"X-Client-Id": CLIENT_ID},
-        timeout=15,
-    )
+    response = None
+    for attempt in range(3):
+        # A small pacing delay avoids bursting the public quote endpoint.
+        if attempt == 0:
+            time.sleep(0.25)
+        response = requests.get(
+            API,
+            params=params,
+            headers={"X-Client-Id": CLIENT_ID},
+            timeout=15,
+        )
+        status_code = getattr(response, "status_code", 200)
+        if status_code not in (429, 500, 502, 503, 504) or attempt == 2:
+            break
+        retry_after = getattr(response, "headers", {}).get("Retry-After")
+        try:
+            delay = min(float(retry_after), 5.0) if retry_after else float(2 ** attempt)
+        except (TypeError, ValueError):
+            delay = float(2 ** attempt)
+        time.sleep(delay)
     response.raise_for_status()
     payload = response.json()
     if payload.get("code") not in (0, "0", None):
