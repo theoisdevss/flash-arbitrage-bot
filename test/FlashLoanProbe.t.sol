@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {FlashLoanProbe} from "../src/FlashLoanProbe.sol";
 import {UniswapV3FlashLoanProbe} from "../src/UniswapV3FlashLoanProbe.sol";
+import {GuardedUniswapV3FlashLoanExecutor} from "../src/GuardedUniswapV3FlashLoanExecutor.sol";
 
 interface IAavePoolView {
     function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint128);
@@ -90,6 +91,42 @@ contract FlashLoanProbeForkTest is Test {
         emit log_named_int(
             "Net cycle result before gas (USDC raw)",
             int256(receiver.lastUsdcOut()) - int256(amount) - int256(premium)
+        );
+    }
+
+    function testProfitFloorIncludesPrincipalPremiumAndTargetProfit() public {
+        GuardedUniswapV3FlashLoanExecutor receiver = new GuardedUniswapV3FlashLoanExecutor(
+            BASE_AAVE_V3_POOL,
+            UNISWAP_V3_SWAP_ROUTER_02,
+            BASE_USDC,
+            BASE_WETH
+        );
+
+        assertEq(
+            receiver.minimumUsdcOut(10_000e6, 5e6, 1e6),
+            10_006e6,
+            "Minimum output must cover principal, premium, and target profit"
+        );
+    }
+
+    function testGuardedExecutorRejectsAnImpossibleProfitFloorOnBaseFork() public {
+        vm.createSelectFork(vm.envString("BASE_RPC_URL"));
+
+        GuardedUniswapV3FlashLoanExecutor receiver = new GuardedUniswapV3FlashLoanExecutor(
+            BASE_AAVE_V3_POOL,
+            UNISWAP_V3_SWAP_ROUTER_02,
+            BASE_USDC,
+            BASE_WETH
+        );
+
+        uint24 feeTier = _findLiquidPoolFeeTier();
+        vm.expectRevert();
+        receiver.start(
+            10_000e6,
+            feeTier,
+            1,
+            type(uint128).max,
+            block.timestamp + 300
         );
     }
 
