@@ -132,5 +132,33 @@ class MonitorTests(unittest.TestCase):
 
 
 
+    @patch("monitor.time.sleep")
+    @patch("monitor.requests.get")
+    def test_quote_retries_rate_limit(self, mocked_get, mocked_sleep):
+        class RateLimited:
+            status_code = 429
+            headers = {"Retry-After": "0"}
+
+            def raise_for_status(self):
+                raise AssertionError("429 response should be retried before raising")
+
+        class Response:
+            status_code = 200
+            headers = {}
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"code": 0, "data": {"routeSummary": {"amountOut": "123"}, "gasUsd": "0"}}
+
+        mocked_get.side_effect = [RateLimited(), Response()]
+        result = monitor.quote("USDC", "DAI", "100")
+        self.assertEqual(result["amount_out"], "123")
+        self.assertEqual(mocked_get.call_count, 2)
+        mocked_sleep.assert_any_call(0.25)
+
+
+
 if __name__ == "__main__":
     unittest.main()
