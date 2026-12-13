@@ -30,22 +30,5 @@
     "timestamp_utc": "2026-12-13T00:00:19Z",
     "github_run_id": "49043204623",
     "github_run_number": "4"
-  },
-  {
-    "route": "USDC-WETH-USDC",
-    "principal_usdc": "10000",
-    "intermediate_weth": "6.701960170335173632",
-    "final_usdc": "9998.547908",
-    "flash_fee_estimate_usdc": "5",
-    "gas_estimate_usd": "0.017582646277028616",
-    "net_estimate_usdc": "-6.469674646277028616",
-    "net_return_percent": "-0.0646967464627702861600",
-    "status": "not_profitable_after_estimated_costs",
-    "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
-    "dex_sources": [],
-    "quote_method": "two sequential aggregate quotes; not an atomic flash-loan simulation",
-    "timestamp_utc": "2026-12-13T08:06:58Z",
-    "github_run_id": "49085302869",
-    "github_run_number": "5"
   }
 ]
