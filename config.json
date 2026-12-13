@@ -6,6 +6,12 @@
   "max_quote_age_seconds": 120,
   "simulation_only": true,
   "execution_enabled": false,
+  "dex_sources": [
+    "uniswapv3",
+    "aerodrome-cl",
+    "pancake-v3",
+    "sushiswap-v3"
+  ],
   "routes": [
     {
       "name": "USDC-WETH-USDC",

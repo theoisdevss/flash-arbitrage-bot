@@ -2,6 +2,14 @@ name: Hourly read-only quote monitor
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/cross-dex-scanner
+    paths:
+      - "monitor.py"
+      - "config.json"
+      - "update_data.py"
+      - ".github/workflows/hourly-monitor.yml"
   schedule:
     - cron: '17 * * * *'
 
@@ -10,12 +18,12 @@ permissions:
 
 concurrency:
   group: flash-arbitrage-hourly-monitor
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,6 +40,7 @@ jobs:
       - name: Save latest result and history
         run: python update_data.py
       - name: Commit dashboard data
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
