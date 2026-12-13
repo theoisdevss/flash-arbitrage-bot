@@ -156,7 +156,7 @@ class MonitorTests(unittest.TestCase):
         result = monitor.quote("USDC", "DAI", "100")
         self.assertEqual(result["amount_out"], "123")
         self.assertEqual(mocked_get.call_count, 2)
-        mocked_sleep.assert_any_call(0.25)
+        mocked_sleep.assert_any_call(1.0)
 
 
 
