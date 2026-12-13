@@ -20,5 +20,17 @@
       "decimals_in": 6,
       "decimals_mid": 18
     }
+  ],
+  "triangle_intermediates": [
+    {
+      "symbol": "DAI",
+      "address": "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb",
+      "decimals": 18
+    },
+    {
+      "symbol": "USDT",
+      "address": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "decimals": 6
+    }
   ]
 }

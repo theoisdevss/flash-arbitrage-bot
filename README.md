@@ -5,6 +5,8 @@ Read-only research and simulation for Base. Simulated principal: 10,000 USDC.
 ## Current safety boundary
 - No wallet connection, private keys, signing, approvals by a user, transaction submission, or live execution.
 - The scheduled monitor obtains sequential KyberSwap quotes. These are not an atomic flash-loan simulation and do not establish executable profit.
+- The triangle scanner now evaluates USDC → DAI → WETH → USDC and USDC → USDT → WETH → USDC using three sequential aggregator quotes per path. DAI and USDT are candidate intermediates only; a quote failure is recorded and no token is assumed liquid merely because its address is known.
+- Triangle estimates add all three quoted gas estimates and the configured flash-loan premium, but remain discovery-only and are not atomic execution results.
 - The cross-DEX scanner requests source-filtered quotes using KyberSwap's official DEX IDs: `uniswapv3`, `aerodrome-cl`, `pancake-v3`, and `sushiswap-v3`. It compares buy-on-A / sell-on-B routes in both directions and accepts a leg only when the returned API route confirms the requested source.
 - KyberSwap's API documents `includedSources` as a DEX-source filter. The configured source identifiers are runtime-validated against the returned route; unavailable or mismatched sources are reported as errors, not silently treated as valid.
 - `preflight.py` checks Base RPC chain identity, latest block, canonical USDC/WETH contract code, and sequential quote availability. It explicitly reports atomic execution readiness as false.
@@ -53,7 +55,7 @@ python preflight.py
 Optional environment variables: `BASE_RPC_URL`, `KYBER_CLIENT_ID`. Do not commit API keys or private credentials.
 
 ## Cloud monitoring
-GitHub Actions runs hourly on a best-effort schedule. The dashboard reads `data/latest.json` and `data/history.json`. A dashboard refresh reloads saved data; it does not start a new cloud run. Manual scans are available through Actions → Hourly read-only quote monitor → Run workflow.
+GitHub Actions runs hourly on a best-effort schedule. The dashboard reads `data/latest.json` and `data/history.json`, and now displays separate cross-DEX and three-leg triangle tables. A dashboard refresh reloads saved data; it does not start a new cloud run. Manual scans are available through Actions → Hourly read-only quote monitor → Run workflow.
 
 ## What is still required before any live execution
 1. Verify the lender deployment, live reserve liquidity, and fee directly on Base at a pinned block. Aave documents that a flash loan and its repayment occur within one transaction; the receiver contract must implement the callback and approve repayment. See https://aave.com/docs/aave-v3/guides/flash-loans.
