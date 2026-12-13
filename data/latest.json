@@ -1,23 +1,61 @@
 {
   "network": "base",
   "simulation_only": true,
+  "execution_enabled": false,
   "results": [
     {
       "route": "USDC-WETH-USDC",
       "principal_usdc": "10000",
-      "intermediate_weth": "6.856497399122316288",
-      "final_usdc": "9998.206793",
+      "intermediate_weth": "6.701960170335173632",
+      "final_usdc": "9998.547908",
       "flash_fee_estimate_usdc": "5",
-      "gas_estimate_usd": "0.026329294008855168",
-      "net_estimate_usdc": "-6.819536294008855168",
-      "net_return_percent": "-0.0681953629400885516800",
+      "gas_estimate_usd": "0.017582646277028616",
+      "net_estimate_usdc": "-6.469674646277028616",
+      "net_return_percent": "-0.0646967464627702861600",
       "status": "not_profitable_after_estimated_costs",
       "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
       "dex_sources": [],
       "quote_method": "two sequential aggregate quotes; not an atomic flash-loan simulation",
-      "timestamp_utc": "2026-12-13T00:00:19Z"
+      "timestamp_utc": "2026-12-13T08:06:58Z"
     }
   ],
-  "github_run_id": "49043204623",
-  "github_run_number": "4"
+  "cross_dex_comparisons": [
+    {
+      "route": "USDC-WETH-USDC",
+      "method": "cross_dex_source_filtered",
+      "sources_requested": [
+        "uniswapv3",
+        "aerodrome",
+        "pancakev3",
+        "sushiswapv3"
+      ],
+      "comparisons": [],
+      "errors": [
+        {
+          "source": "uniswapv3",
+          "leg": "buy",
+          "error": "Source filter not confirmed: requested uniswapv3, returned []"
+        },
+        {
+          "source": "aerodrome",
+          "leg": "buy",
+          "error": "Source filter not confirmed: requested aerodrome, returned []"
+        },
+        {
+          "source": "pancakev3",
+          "leg": "buy",
+          "error": "400 Client Error: Bad Request for url: https://aggregator-api.kyberswap.com/base/api/v1/routes?tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&tokenOut=0x4200000000000000000000000000000000000006&amountIn=10000000000&includedSources=pancakev3"
+        },
+        {
+          "source": "sushiswapv3",
+          "leg": "buy",
+          "error": "400 Client Error: Bad Request for url: https://aggregator-api.kyberswap.com/base/api/v1/routes?tokenIn=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&tokenOut=0x4200000000000000000000000000000000000006&amountIn=10000000000&includedSources=sushiswapv3"
+        }
+      ],
+      "best_estimate": null,
+      "warning": "Sequential API quotes are not atomic execution. Positive estimates are not proof of flash-loan profit; verify exact pools, calldata, liquidity, and gas with a pinned-block fork simulation."
+    }
+  ],
+  "github_run_id": "49085302869",
+  "github_run_number": "5"
 }
