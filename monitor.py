@@ -34,7 +34,7 @@ def quote(
         API,
         params=params,
         headers={"X-Client-Id": CLIENT_ID},
-        timeout=25,
+        timeout=15,
     )
     response.raise_for_status()
     payload = response.json()
