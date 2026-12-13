@@ -3,8 +3,6 @@ name: Deploy dashboard to GitHub Pages
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'data/**'
   workflow_dispatch:
 
 permissions:
