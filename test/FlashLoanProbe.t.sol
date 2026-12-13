@@ -94,6 +94,48 @@ contract FlashLoanProbeForkTest is Test {
         );
     }
 
+
+    function testCompareAllLiquidUniswapV3FeeTiersOnBaseFork() public {
+        vm.createSelectFork(vm.envString("BASE_RPC_URL"));
+
+        uint24[4] memory tiers = [uint24(100), uint24(500), uint24(3000), uint24(10000)];
+        uint256 amount = 10_000e6;
+        uint256 premiumBps = IAavePoolView(BASE_AAVE_V3_POOL).FLASHLOAN_PREMIUM_TOTAL();
+        uint256 premium = (amount * premiumBps + 5_000) / 10_000;
+        uint256 successfulRoutes;
+
+        for (uint256 i = 0; i < tiers.length; i++) {
+            address poolAddress = IUniswapV3FactoryView(UNISWAP_V3_FACTORY).getPool(
+                BASE_USDC, BASE_WETH, tiers[i]
+            );
+            if (poolAddress == address(0) || IUniswapV3PoolView(poolAddress).liquidity() == 0) {
+                emit log_named_uint("Skipped unavailable fee tier", tiers[i]);
+                continue;
+            }
+
+            UniswapV3FlashLoanProbe receiver = new UniswapV3FlashLoanProbe(
+                BASE_AAVE_V3_POOL,
+                UNISWAP_V3_SWAP_ROUTER_02,
+                BASE_USDC,
+                BASE_WETH
+            );
+            deal(BASE_USDC, address(receiver), 2_000e6);
+
+            try receiver.start(amount, tiers[i], 1, 1) {
+                successfulRoutes++;
+                int256 netBeforeGas =
+                    int256(receiver.lastUsdcOut()) - int256(amount) - int256(premium);
+                emit log_named_uint("Compared Uniswap V3 fee tier", tiers[i]);
+                emit log_named_uint("Returned USDC", receiver.lastUsdcOut());
+                emit log_named_int("Net result before gas (USDC raw)", netBeforeGas);
+            } catch {
+                emit log_named_uint("Fee tier swap reverted", tiers[i]);
+            }
+        }
+
+        assertGt(successfulRoutes, 0, "No Uniswap V3 fee tier completed both swaps");
+    }
+
     function testProfitFloorIncludesPrincipalPremiumAndTargetProfit() public {
         GuardedUniswapV3FlashLoanExecutor receiver = new GuardedUniswapV3FlashLoanExecutor(
             BASE_AAVE_V3_POOL,
