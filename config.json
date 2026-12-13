@@ -8,9 +8,9 @@
   "execution_enabled": false,
   "dex_sources": [
     "uniswapv3",
-    "aerodrome",
-    "pancakev3",
-    "sushiswapv3"
+    "aerodrome-cl",
+    "pancake-v3",
+    "sushiswap-v3"
   ],
   "routes": [
     {
