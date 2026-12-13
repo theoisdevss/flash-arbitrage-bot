@@ -1,4 +1,4 @@
-"""Read-only sequential quote monitor for Base. Never submits transactions."""
+"""Read-only Base quote monitor with cross-DEX comparison. Never submits transactions."""
 from __future__ import annotations
 
 import json
@@ -20,10 +20,19 @@ def raw_amount(value: Decimal, decimals: int) -> str:
     return str(int(value * (Decimal(10) ** decimals)))
 
 
-def quote(token_in: str, token_out: str, amount: str) -> dict[str, Any]:
+def quote(
+    token_in: str,
+    token_out: str,
+    amount: str,
+    included_source: str | None = None,
+) -> dict[str, Any]:
+    params = {"tokenIn": token_in, "tokenOut": token_out, "amountIn": amount}
+    if included_source:
+        # KyberSwap documents includedSources as a comma-separated DEX filter.
+        params["includedSources"] = included_source
     response = requests.get(
         API,
-        params={"tokenIn": token_in, "tokenOut": token_out, "amountIn": amount},
+        params=params,
         headers={"X-Client-Id": CLIENT_ID},
         timeout=25,
     )
@@ -36,7 +45,8 @@ def quote(token_in: str, token_out: str, amount: str) -> dict[str, Any]:
     amount_out = summary.get("amountOut") or data.get("amountOut")
     if amount_out is None:
         raise RuntimeError(f"Quote response missing amountOut: {payload}")
-    sources = set()
+    sources: set[str] = set()
+
     def collect_sources(value: Any) -> None:
         if isinstance(value, dict):
             for key in ("exchange", "exchangeName", "dex", "poolType"):
@@ -48,6 +58,7 @@ def quote(token_in: str, token_out: str, amount: str) -> dict[str, Any]:
         elif isinstance(value, list):
             for child in value:
                 collect_sources(child)
+
     collect_sources(summary.get("swaps") or data.get("swaps") or [])
     return {
         "amount_out": str(amount_out),
@@ -84,6 +95,99 @@ def run_route(route: dict[str, Any], principal: Decimal, fee_bps: Decimal) -> di
     }
 
 
+def run_cross_dex_comparison(
+    route: dict[str, Any],
+    principal: Decimal,
+    fee_bps: Decimal,
+    sources: list[str],
+) -> dict[str, Any]:
+    """Compare buy-on-A / sell-on-B quotes with KyberSwap source filters.
+
+    A source is accepted only when the returned route confirms that source.
+    These sequential quotes are discovery estimates, not executable calldata
+    or an atomic flash-loan simulation.
+    """
+    d_in, d_mid = int(route["decimals_in"]), int(route["decimals_mid"])
+    principal_raw = raw_amount(principal, d_in)
+    first_legs: dict[str, dict[str, Any]] = {}
+    errors: list[dict[str, str]] = []
+
+    for source in sources:
+        try:
+            result = quote(route["token_in"], route["token_mid"], principal_raw, source)
+            actual = {item.lower() for item in result.get("dex_sources", [])}
+            if source.lower() not in actual:
+                raise RuntimeError(
+                    f"Source filter not confirmed: requested {source}, returned "
+                    f"{result.get('dex_sources', [])}"
+                )
+            first_legs[source] = result
+        except (requests.RequestException, RuntimeError, KeyError, InvalidOperation) as exc:
+            errors.append({"source": source, "leg": "buy", "error": str(exc)})
+
+    comparisons: list[dict[str, Any]] = []
+    fee = principal * fee_bps / Decimal(10000)
+    for buy_source, first in first_legs.items():
+        mid_amount = Decimal(first["amount_out"]) / (Decimal(10) ** d_mid)
+        for sell_source in sources:
+            if sell_source.lower() == buy_source.lower():
+                continue
+            try:
+                second = quote(
+                    route["token_mid"], route["token_in"], first["amount_out"], sell_source
+                )
+                actual = {item.lower() for item in second.get("dex_sources", [])}
+                if sell_source.lower() not in actual:
+                    raise RuntimeError(
+                        f"Source filter not confirmed: requested {sell_source}, returned "
+                        f"{second.get('dex_sources', [])}"
+                    )
+                final_amount = Decimal(second["amount_out"]) / (Decimal(10) ** d_in)
+                gas = Decimal(first["gas_usd"]) + Decimal(second["gas_usd"])
+                net = final_amount - principal - fee - gas
+                comparisons.append({
+                    "route": route["name"],
+                    "buy_dex": buy_source,
+                    "sell_dex": sell_source,
+                    "principal_usdc": str(principal),
+                    "intermediate_weth": str(mid_amount),
+                    "final_usdc": str(final_amount),
+                    "flash_fee_estimate_usdc": str(fee),
+                    "gas_estimate_usd": str(gas),
+                    "net_estimate_usdc": str(net),
+                    "status": (
+                        "positive_estimate_only" if net > 0
+                        else "not_profitable_after_estimated_costs"
+                    ),
+                    "quote_method": (
+                        "source-filtered sequential quotes; not an atomic flash-loan simulation"
+                    ),
+                    "quote_provider": "KyberSwap Aggregator",
+                    "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                })
+            except (requests.RequestException, RuntimeError, KeyError, InvalidOperation) as exc:
+                errors.append({
+                    "source": f"{buy_source}->{sell_source}",
+                    "leg": "sell",
+                    "error": str(exc),
+                })
+
+    comparisons.sort(key=lambda item: Decimal(item["net_estimate_usdc"]), reverse=True)
+    return {
+        "route": route["name"],
+        "method": "cross_dex_source_filtered",
+        "sources_requested": sources,
+        "comparisons": comparisons,
+        "errors": errors,
+        "best_estimate": comparisons[0] if comparisons else None,
+        "warning": (
+            "Sequential API quotes are not atomic execution. Positive estimates are not "
+            "proof of flash-loan profit; verify exact pools, calldata, liquidity, and gas "
+            "with a pinned-block fork simulation."
+        ),
+    }
+
+
 def main() -> int:
     config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     if config.get("simulation_only") is not True or config.get("execution_enabled") is not False:
@@ -91,12 +195,22 @@ def main() -> int:
     principal = Decimal(str(config["principal_usdc"]))
     fee_bps = Decimal(str(config["flash_loan_fee_bps"]))
     results = []
+    comparisons = []
+    sources = config.get("dex_sources", [])
     for route in config["routes"]:
         try:
             results.append(run_route(route, principal, fee_bps))
         except (requests.RequestException, RuntimeError, KeyError, InvalidOperation) as exc:
             results.append({"route": route.get("name", "unknown"), "status": "quote_error", "error": str(exc), "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    output = {"network": config["network"], "simulation_only": True, "results": results}
+        if sources:
+            comparisons.append(run_cross_dex_comparison(route, principal, fee_bps, sources))
+    output = {
+        "network": config["network"],
+        "simulation_only": True,
+        "execution_enabled": False,
+        "results": results,
+        "cross_dex_comparisons": comparisons,
+    }
     print(json.dumps(output, indent=2))
     return 0 if results else 1
 
