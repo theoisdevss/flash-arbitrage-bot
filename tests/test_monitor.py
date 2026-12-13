@@ -9,6 +9,30 @@ class MonitorTests(unittest.TestCase):
     def test_raw_amount_uses_token_decimals(self):
         self.assertEqual(monitor.raw_amount(Decimal("10000"), 6), "10000000000")
 
+    @patch("monitor.requests.get")
+    def test_quote_reads_aggregator_v1_route_sources(self, mocked_get):
+        class Response:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {
+                    "code": 0,
+                    "data": {
+                        "routeSummary": {
+                            "amountOut": "12345",
+                            "route": [[{"exchange": "uniswapv3", "poolType": "univ3"}]],
+                        },
+                        "gasUsd": "0.12",
+                    },
+                }
+
+        mocked_get.return_value = Response()
+        result = monitor.quote("USDC", "WETH", "1000")
+        self.assertEqual(result["amount_out"], "12345")
+        self.assertEqual(result["dex_sources"], ["uniswapv3"])
+        self.assertEqual(result["gas_usd"], "0.12")
+
     @patch("monitor.quote")
     def test_route_calculates_fee_and_gas(self, mocked_quote):
         mocked_quote.side_effect = [
@@ -45,12 +69,12 @@ class MonitorTests(unittest.TestCase):
             "decimals_mid": 18,
         }
         result = monitor.run_cross_dex_comparison(
-            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome"]
+            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome-cl"]
         )
         self.assertEqual(len(result["comparisons"]), 2)
         self.assertEqual(
             {(x["buy_dex"], x["sell_dex"]) for x in result["comparisons"]},
-            {("uniswapv3", "aerodrome"), ("aerodrome", "uniswapv3")},
+            {("uniswapv3", "aerodrome-cl"), ("aerodrome-cl", "uniswapv3")},
         )
         self.assertEqual(mocked_quote.call_count, 4)
         self.assertIn("not atomic", result["warning"])
@@ -70,7 +94,7 @@ class MonitorTests(unittest.TestCase):
             "decimals_mid": 18,
         }
         result = monitor.run_cross_dex_comparison(
-            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome"]
+            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome-cl"]
         )
         self.assertEqual(result["comparisons"], [])
         self.assertEqual(len(result["errors"]), 2)
