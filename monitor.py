@@ -49,7 +49,7 @@ def quote(
 
     def collect_sources(value: Any) -> None:
         if isinstance(value, dict):
-            for key in ("exchange", "exchangeName", "dex", "poolType"):
+            for key in ("exchange", "exchangeName", "dex"):
                 candidate = value.get(key)
                 if isinstance(candidate, str) and candidate.strip():
                     sources.add(candidate.strip())
