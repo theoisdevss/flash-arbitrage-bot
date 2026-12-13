@@ -2,6 +2,14 @@ name: Hourly read-only quote monitor
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/cross-dex-scanner
+    paths:
+      - "monitor.py"
+      - "config.json"
+      - "update_data.py"
+      - ".github/workflows/hourly-monitor.yml"
   schedule:
     - cron: '17 * * * *'
 
@@ -15,7 +23,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
