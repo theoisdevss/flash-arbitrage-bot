@@ -12,8 +12,8 @@ class MonitorTests(unittest.TestCase):
     @patch("monitor.quote")
     def test_route_calculates_fee_and_gas(self, mocked_quote):
         mocked_quote.side_effect = [
-            {"amount_out": "7000000000000000000", "gas_usd": "0.02"},
-            {"amount_out": "10008000000", "gas_usd": "0.03"},
+            {"amount_out": "7000000000000000000", "gas_usd": "0.02", "dex_sources": ["uniswapv3"]},
+            {"amount_out": "10008000000", "gas_usd": "0.03", "dex_sources": ["aerodrome"]},
         ]
         route = {
             "name": "test",
@@ -28,6 +28,52 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(Decimal(result["net_estimate_usdc"]), Decimal("2.95"))
         self.assertEqual(result["status"], "positive_estimate_only")
         self.assertIn("not an atomic", result["quote_method"])
+
+    @patch("monitor.quote")
+    def test_cross_dex_compares_only_distinct_confirmed_sources(self, mocked_quote):
+        mocked_quote.side_effect = [
+            {"amount_out": "7000000000000000000", "gas_usd": "0.02", "dex_sources": ["uniswapv3"]},
+            {"amount_out": "10010000000", "gas_usd": "0.03", "dex_sources": ["aerodrome"]},
+            {"amount_out": "6990000000000000000", "gas_usd": "0.02", "dex_sources": ["aerodrome"]},
+            {"amount_out": "9990000000", "gas_usd": "0.03", "dex_sources": ["uniswapv3"]},
+        ]
+        route = {
+            "name": "test",
+            "token_in": "USDC",
+            "token_mid": "WETH",
+            "decimals_in": 6,
+            "decimals_mid": 18,
+        }
+        result = monitor.run_cross_dex_comparison(
+            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome"]
+        )
+        self.assertEqual(len(result["comparisons"]), 2)
+        self.assertEqual(
+            {(x["buy_dex"], x["sell_dex"]) for x in result["comparisons"]},
+            {("uniswapv3", "aerodrome"), ("aerodrome", "uniswapv3")},
+        )
+        self.assertEqual(mocked_quote.call_count, 4)
+        self.assertIn("not an atomic", result["warning"])
+
+    @patch("monitor.quote")
+    def test_cross_dex_rejects_unconfirmed_source_filter(self, mocked_quote):
+        mocked_quote.return_value = {
+            "amount_out": "7000000000000000000",
+            "gas_usd": "0",
+            "dex_sources": ["some-other-dex"],
+        }
+        route = {
+            "name": "test",
+            "token_in": "USDC",
+            "token_mid": "WETH",
+            "decimals_in": 6,
+            "decimals_mid": 18,
+        }
+        result = monitor.run_cross_dex_comparison(
+            route, Decimal("10000"), Decimal("5"), ["uniswapv3", "aerodrome"]
+        )
+        self.assertEqual(result["comparisons"], [])
+        self.assertEqual(len(result["errors"]), 2)
 
 
 if __name__ == "__main__":
