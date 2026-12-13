@@ -34,7 +34,7 @@ def quote(
     for attempt in range(3):
         # A small pacing delay avoids bursting the public quote endpoint.
         if attempt == 0:
-            time.sleep(0.25)
+            time.sleep(1.0)
         response = requests.get(
             API,
             params=params,
