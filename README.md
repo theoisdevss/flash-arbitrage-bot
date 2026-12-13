@@ -3,16 +3,23 @@
 Read-only research and simulation for Base. Simulated principal: 10,000 USDC.
 
 ## Current safety boundary
-- No wallet connection, private keys, signing, approvals, transaction submission, or live execution.
+- No wallet connection, private keys, signing, approvals by a user, transaction submission, or live execution.
 - The scheduled monitor obtains two sequential KyberSwap quotes. These are not an atomic flash-loan simulation and do not establish executable profit.
 - `preflight.py` checks Base RPC chain identity, latest block, canonical USDC/WETH contract code, and sequential quote availability. It explicitly reports atomic execution readiness as false.
 - Never treat a positive quote estimate as realized or executable profit.
 
-## Aave flash-loan probe (local fork only)
+## Base fork tests
 
-A minimal Solidity probe now targets the official Aave V3 Base Pool address from the Aave address book. The Foundry test forks Base, requests a 10,000 USDC `flashLoanSimple`, validates the callback, and verifies repayment of principal plus the premium. It funds only the fee buffer in the local fork state.
+The Foundry suite now covers:
+1. Aave V3 Base `flashLoanSimple` callback and principal-plus-premium repayment.
+2. A full local-fork cycle: borrow 10,000 USDC → Uniswap V3 USDC/WETH swap → WETH/USDC swap → Aave repayment.
+3. A deterministic profit-floor calculation and a fork test that confirms the guarded executor rejects an impossible minimum-profit requirement.
 
-This is a lender callback/repayment test only: it does **not** execute either swap, prove arbitrage profitability, deploy a contract, or send a transaction to Base. GitHub Actions runs it with `forge test --fork-url`; there is no `forge script --broadcast` step.
+The two-swap plumbing test is deliberately permissive and uses a fork-only USDC buffer. Its latest observed cycle returned 9,998.005113 USDC from the 10,000 USDC principal; Aave premium was 5 USDC. That is a loss of 6.994887 USDC before gas. It proves the callback and swap path can execute on the fork, **not** that the route is profitable.
+
+The new `GuardedUniswapV3FlashLoanExecutor` sets the second swap's minimum output to principal + current Aave premium + requested minimum profit. It also enforces a short deadline. The caller must set the profit floor high enough to cover gas, L1 data fees, and the desired net profit. It is simulation-stage code, not audited or approved for deployment.
+
+GitHub Actions runs `forge test --fork-url`; there is no `forge script --broadcast` step. No transactions are sent to Base.
 
 Run locally (requires Foundry and a Base RPC URL):
 ```bash
@@ -34,7 +41,7 @@ GitHub Actions runs hourly on a best-effort schedule. The dashboard reads `data/
 ## What is still required before any live execution
 1. Verify the lender deployment, live reserve liquidity, and fee directly on Base at a pinned block. Aave documents that a flash loan and its repayment occur within one transaction; the receiver contract must implement the callback and approve repayment. See https://aave.com/docs/aave-v3/guides/flash-loans.
 2. Verify actual DEX pool/router addresses and ABIs on Base; quotes must be for distinct executable pools and exact calldata.
-3. Build and independently review a minimal receiver/executor contract with strict token, lender, router, slippage, deadline, profit-floor, and owner controls.
+3. Independently review the receiver/executor contract with strict token, lender, router, slippage, deadline, profit-floor, and owner controls.
 4. Run a local Base fork against a pinned block using real deployed contracts and a full borrow → swaps → repay path. Record gas, L1 data fee, operator fee if applicable, and final balance.
 5. Fuzz and test reverts, malicious callbacks, approvals, token behavior, stale blocks, and failed repayment. Audit before deployment.
 6. Only after those gates pass: testnet deployment, user-controlled signing, explicit per-transaction approval, and limited-value staged tests. Automatic live execution is not enabled.
