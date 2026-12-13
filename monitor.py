@@ -59,7 +59,14 @@ def quote(
             for child in value:
                 collect_sources(child)
 
-    collect_sources(summary.get("swaps") or data.get("swaps") or [])
+    # Aggregator API v1 returns route; the legacy response used swaps.
+    collect_sources(
+        summary.get("route")
+        or data.get("route")
+        or summary.get("swaps")
+        or data.get("swaps")
+        or []
+    )
     return {
         "amount_out": str(amount_out),
         "gas_usd": str(data.get("gasUsd") or summary.get("gasUsd") or "0"),
