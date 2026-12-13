@@ -57,6 +57,9 @@ for group in latest.get("cross_dex_comparisons", []):
     for result in group.get("comparisons", []):
         add_history_row(result, "cross_dex")
 
+for result in latest.get("triangle_comparisons", []):
+    add_history_row(result, "triangle")
+
 history = history[-1000:]
 history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Saved latest result and {len(history)} history rows.")
