@@ -37,7 +37,7 @@ class MonitorTests(unittest.TestCase):
     def test_route_calculates_fee_and_gas(self, mocked_quote):
         mocked_quote.side_effect = [
             {"amount_out": "7000000000000000000", "gas_usd": "0.02", "dex_sources": ["uniswapv3"]},
-            {"amount_out": "10008000000", "gas_usd": "0.03", "dex_sources": ["aerodrome"]},
+            {"amount_out": "10008000000", "gas_usd": "0.03", "dex_sources": ["aerodrome-cl"]},
         ]
         route = {
             "name": "test",
@@ -57,8 +57,8 @@ class MonitorTests(unittest.TestCase):
     def test_cross_dex_compares_only_distinct_confirmed_sources(self, mocked_quote):
         mocked_quote.side_effect = [
             {"amount_out": "7000000000000000000", "gas_usd": "0.02", "dex_sources": ["uniswapv3"]},
-            {"amount_out": "10010000000", "gas_usd": "0.03", "dex_sources": ["aerodrome"]},
-            {"amount_out": "6990000000000000000", "gas_usd": "0.02", "dex_sources": ["aerodrome"]},
+            {"amount_out": "10010000000", "gas_usd": "0.03", "dex_sources": ["aerodrome-cl"]},
+            {"amount_out": "6990000000000000000", "gas_usd": "0.02", "dex_sources": ["aerodrome-cl"]},
             {"amount_out": "9990000000", "gas_usd": "0.03", "dex_sources": ["uniswapv3"]},
         ]
         route = {
