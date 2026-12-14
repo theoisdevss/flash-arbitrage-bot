@@ -111,6 +111,12 @@ def run_route(route: dict[str, Any], principal: Decimal, fee_bps: Decimal) -> di
         "status": "positive_estimate_only" if net > 0 else "not_profitable_after_estimated_costs",
         "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
         "dex_sources": dex_sources,
+        "leg1_dex_sources": sorted(first.get("dex_sources", [])),
+        "leg2_dex_sources": sorted(second.get("dex_sources", [])),
+        "source_signature": [
+            sorted(first.get("dex_sources", [])),
+            sorted(second.get("dex_sources", [])),
+        ],
         "quote_method": "two sequential aggregate quotes; not an atomic flash-loan simulation",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
