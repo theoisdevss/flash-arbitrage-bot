@@ -66,7 +66,8 @@ def verify(config_path: str = "config.json", samples: int = 3) -> dict:
             "DEX-source signatures are coarse labels, not pool identities. Samples are "
             "sequential aggregate quotes and may observe different blocks, pools, liquidity, "
             "or prices. This is not atomic execution, a pinned-block fork test, or proof "
-            "of executable flash-loan profit. Never use this result to authorize a trade."
+            "of executable flash-loan profit; repeated quotes do not prove executable profit. "
+            "Never use this result to authorize a trade."
         ),
     }
 
