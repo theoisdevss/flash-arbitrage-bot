@@ -8,6 +8,7 @@ on:
       - research/cross-dex-scanner
       - research/triangle-route-scanner
       - research/repeatable-candidate-check
+      - research/strict-repeatability-validation
     paths:
       - "monitor.py"
       - "verify_candidate.py"

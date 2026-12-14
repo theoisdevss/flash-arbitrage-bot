@@ -51,6 +51,7 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(Decimal(result["gas_estimate_usd"]), Decimal("0.05"))
         self.assertEqual(Decimal(result["net_estimate_usdc"]), Decimal("2.95"))
         self.assertEqual(result["status"], "positive_estimate_only")
+        self.assertEqual(result["source_signature"], [["uniswapv3"], ["aerodrome-cl"]])
         self.assertIn("not an atomic", result["quote_method"])
 
     @patch("monitor.quote")

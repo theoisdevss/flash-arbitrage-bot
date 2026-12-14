@@ -44,13 +44,29 @@ class RepeatabilityTests(unittest.TestCase):
     @patch("verify_candidate.run_route")
     def test_all_positive_samples_are_still_estimates_only(self, mocked):
         mocked.side_effect = [
-            {"net_estimate_usdc": "2"},
-            {"net_estimate_usdc": "4"},
+            {"net_estimate_usdc": "2", "source_signature": [["uniswapv3"], ["pancake-v3"]]},
+            {"net_estimate_usdc": "4", "source_signature": [["uniswapv3"], ["pancake-v3"]]},
         ]
         with tempfile.TemporaryDirectory() as directory:
             result = verify_candidate.verify(self._config(directory), samples=2)
         self.assertTrue(result["repeatable_positive_estimate"])
         self.assertIn("do not prove executable profit", result["warning"])
+
+
+    @patch("verify_candidate.run_route")
+    def test_positive_samples_with_different_sources_are_not_repeatable(self, mocked):
+        mocked.side_effect = [
+            {"net_estimate_usdc": "2", "source_signature": [["uniswapv3"], ["pancake-v3"]]},
+            {"net_estimate_usdc": "3", "source_signature": [["aerodrome-cl"], ["pancake-v3"]]},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            result = verify_candidate.verify(self._config(directory), samples=2)
+        self.assertEqual(result["positive_samples"], 2)
+        self.assertFalse(result["repeatable_positive_estimate"])
+        self.assertEqual(
+            result["classification"],
+            "positive_but_source_route_varies_or_unknown",
+        )
 
     def test_rejects_single_sample(self):
         with self.assertRaises(ValueError):
