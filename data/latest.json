@@ -6,12 +6,12 @@
     {
       "route": "USDC-WETH-USDC",
       "principal_usdc": "10000",
-      "intermediate_weth": "6.812086703291089856",
-      "final_usdc": "9999.832097",
+      "intermediate_weth": "6.795139640619326976",
+      "final_usdc": "9996.087899",
       "flash_fee_estimate_usdc": "5",
-      "gas_estimate_usd": "0.029366596715822856",
-      "net_estimate_usdc": "-5.197269596715822856",
-      "net_return_percent": "-0.0519726959671582285600",
+      "gas_estimate_usd": "0.021973942854419862",
+      "net_estimate_usdc": "-8.934074942854419862",
+      "net_return_percent": "-0.0893407494285441986200",
       "status": "not_profitable_after_estimated_costs",
       "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
       "dex_sources": [
@@ -20,28 +20,19 @@
         "forte-amm",
         "kipseli-prop",
         "lunarbase",
-        "metric-propamm",
-        "metric-propamm/kipseli-prop",
-        "pmm-13",
-        "pmm-2",
-        "syntropia-prop"
+        "manta-prop",
+        "pmm-13"
       ],
       "leg1_dex_sources": [
         "aero-cl",
         "forte-amm",
         "kipseli-prop",
         "lunarbase",
-        "metric-propamm",
-        "metric-propamm/kipseli-prop"
+        "manta-prop",
+        "pmm-13"
       ],
       "leg2_dex_sources": [
-        "dodo-dpp",
-        "forte-amm",
-        "kipseli-prop",
-        "lunarbase",
-        "pmm-13",
-        "pmm-2",
-        "syntropia-prop"
+        "dodo-dpp"
       ],
       "source_signature": [
         [
@@ -49,21 +40,15 @@
           "forte-amm",
           "kipseli-prop",
           "lunarbase",
-          "metric-propamm",
-          "metric-propamm/kipseli-prop"
+          "manta-prop",
+          "pmm-13"
         ],
         [
-          "dodo-dpp",
-          "forte-amm",
-          "kipseli-prop",
-          "lunarbase",
-          "pmm-13",
-          "pmm-2",
-          "syntropia-prop"
+          "dodo-dpp"
         ]
       ],
       "quote_method": "two sequential aggregate quotes; not an atomic flash-loan simulation",
-      "timestamp_utc": "2026-12-22T08:48:04Z"
+      "timestamp_utc": "2026-12-22T16:41:35Z"
     }
   ],
   "cross_dex_comparisons": [
@@ -79,200 +64,200 @@
       "comparisons": [
         {
           "route": "USDC-WETH-USDC",
-          "buy_dex": "pancake-v3",
-          "sell_dex": "uniswapv3",
-          "principal_usdc": "10000",
-          "intermediate_weth": "6.804532511711008896",
-          "final_usdc": "9979.722683",
-          "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.014947550061232295",
-          "net_estimate_usdc": "-25.292264550061232295",
-          "status": "not_profitable_after_estimated_costs",
-          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
-          "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:16Z"
-        },
-        {
-          "route": "USDC-WETH-USDC",
           "buy_dex": "uniswapv3",
           "sell_dex": "pancake-v3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.806145713076976256",
-          "final_usdc": "9978.303864",
+          "intermediate_weth": "6.78963061331746304",
+          "final_usdc": "9983.726229",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.013527408661665757",
-          "net_estimate_usdc": "-26.709663408661665757",
+          "gas_estimate_usd": "0.014028757571607776",
+          "net_estimate_usdc": "-21.287799757571607776",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:11Z"
+          "timestamp_utc": "2026-12-22T16:41:42Z"
+        },
+        {
+          "route": "USDC-WETH-USDC",
+          "buy_dex": "pancake-v3",
+          "sell_dex": "uniswapv3",
+          "principal_usdc": "10000",
+          "intermediate_weth": "6.788007430070825408",
+          "final_usdc": "9982.960103",
+          "flash_fee_estimate_usdc": "5",
+          "gas_estimate_usd": "0.011878801385442786",
+          "net_estimate_usdc": "-22.051775801385442786",
+          "status": "not_profitable_after_estimated_costs",
+          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
+          "quote_provider": "KyberSwap Aggregator",
+          "timestamp_utc": "2026-12-22T16:41:48Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "aerodrome-cl",
           "sell_dex": "uniswapv3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.787781986781397187",
-          "final_usdc": "9955.269701",
+          "intermediate_weth": "6.77301847563483136",
+          "final_usdc": "9960.807441",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.014473891347003644",
-          "net_estimate_usdc": "-49.744772891347003644",
+          "gas_estimate_usd": "0.009931678762526142",
+          "net_estimate_usdc": "-44.202490678762526142",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:13Z"
-        },
-        {
-          "route": "USDC-WETH-USDC",
-          "buy_dex": "uniswapv3",
-          "sell_dex": "aerodrome-cl",
-          "principal_usdc": "10000",
-          "intermediate_weth": "6.806145713076976256",
-          "final_usdc": "9951.349192",
-          "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.012322371562675848",
-          "net_estimate_usdc": "-53.663130371562675848",
-          "status": "not_profitable_after_estimated_costs",
-          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
-          "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:10Z"
+          "timestamp_utc": "2026-12-22T16:41:45Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "aerodrome-cl",
           "sell_dex": "pancake-v3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.787781986781397187",
-          "final_usdc": "9949.771617",
+          "intermediate_weth": "6.77301847563483136",
+          "final_usdc": "9959.666749",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.015681641032162490",
-          "net_estimate_usdc": "-55.244064641032162490",
+          "gas_estimate_usd": "0.013057365660181477",
+          "net_estimate_usdc": "-45.346308365660181477",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:14Z"
+          "timestamp_utc": "2026-12-22T16:41:46Z"
+        },
+        {
+          "route": "USDC-WETH-USDC",
+          "buy_dex": "uniswapv3",
+          "sell_dex": "aerodrome-cl",
+          "principal_usdc": "10000",
+          "intermediate_weth": "6.78963061331746304",
+          "final_usdc": "9954.0829",
+          "flash_fee_estimate_usdc": "5",
+          "gas_estimate_usd": "0.013554248044268977",
+          "net_estimate_usdc": "-50.930654248044268977",
+          "status": "not_profitable_after_estimated_costs",
+          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
+          "quote_provider": "KyberSwap Aggregator",
+          "timestamp_utc": "2026-12-22T16:41:41Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "pancake-v3",
           "sell_dex": "aerodrome-cl",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.804532511711008896",
-          "final_usdc": "9947.38957",
+          "intermediate_weth": "6.788007430070825408",
+          "final_usdc": "9953.242121",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.014707984194186273",
-          "net_estimate_usdc": "-57.625137984194186273",
+          "gas_estimate_usd": "0.014529398275040500",
+          "net_estimate_usdc": "-51.772408398275040500",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:17Z"
+          "timestamp_utc": "2026-12-22T16:41:49Z"
+        },
+        {
+          "route": "USDC-WETH-USDC",
+          "buy_dex": "uniswapv3",
+          "sell_dex": "sushiswap-v3",
+          "principal_usdc": "10000",
+          "intermediate_weth": "6.78963061331746304",
+          "final_usdc": "9564.268805",
+          "flash_fee_estimate_usdc": "5",
+          "gas_estimate_usd": "0.012070253501199113",
+          "net_estimate_usdc": "-440.743265253501199113",
+          "status": "not_profitable_after_estimated_costs",
+          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
+          "quote_provider": "KyberSwap Aggregator",
+          "timestamp_utc": "2026-12-22T16:41:43Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "sushiswap-v3",
           "sell_dex": "uniswapv3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.519432547111049216",
-          "final_usdc": "9561.697673",
+          "intermediate_weth": "6.502443403921342464",
+          "final_usdc": "9563.34926",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.017961595772834041",
-          "net_estimate_usdc": "-443.320288595772834041",
+          "gas_estimate_usd": "0.0155891952613408245",
+          "net_estimate_usdc": "-441.6663291952613408245",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:19Z"
-        },
-        {
-          "route": "USDC-WETH-USDC",
-          "buy_dex": "uniswapv3",
-          "sell_dex": "sushiswap-v3",
-          "principal_usdc": "10000",
-          "intermediate_weth": "6.806145713076976256",
-          "final_usdc": "9560.408677",
-          "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.011072576649016164",
-          "net_estimate_usdc": "-444.602395576649016164",
-          "status": "not_profitable_after_estimated_costs",
-          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
-          "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:12Z"
-        },
-        {
-          "route": "USDC-WETH-USDC",
-          "buy_dex": "pancake-v3",
-          "sell_dex": "sushiswap-v3",
-          "principal_usdc": "10000",
-          "intermediate_weth": "6.804532511711008896",
-          "final_usdc": "9558.194222",
-          "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.013462921995051593",
-          "net_estimate_usdc": "-446.819240921995051593",
-          "status": "not_profitable_after_estimated_costs",
-          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
-          "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:18Z"
+          "timestamp_utc": "2026-12-22T16:41:51Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "sushiswap-v3",
           "sell_dex": "pancake-v3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.519432547111049216",
-          "final_usdc": "9555.402176",
+          "intermediate_weth": "6.502443403921342464",
+          "final_usdc": "9562.948617",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.019172787452493581",
-          "net_estimate_usdc": "-449.616996787452493581",
+          "gas_estimate_usd": "0.018712934669446851",
+          "net_estimate_usdc": "-442.070095934669446851",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:22Z"
+          "timestamp_utc": "2026-12-22T16:41:54Z"
+        },
+        {
+          "route": "USDC-WETH-USDC",
+          "buy_dex": "pancake-v3",
+          "sell_dex": "sushiswap-v3",
+          "principal_usdc": "10000",
+          "intermediate_weth": "6.788007430070825408",
+          "final_usdc": "9562.074415",
+          "flash_fee_estimate_usdc": "5",
+          "gas_estimate_usd": "0.013044128096578314",
+          "net_estimate_usdc": "-442.938629128096578314",
+          "status": "not_profitable_after_estimated_costs",
+          "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
+          "quote_provider": "KyberSwap Aggregator",
+          "timestamp_utc": "2026-12-22T16:41:50Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "aerodrome-cl",
           "sell_dex": "sushiswap-v3",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.787781986781397187",
-          "final_usdc": "9535.737121",
+          "intermediate_weth": "6.77301847563483136",
+          "final_usdc": "9541.883839",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.012989263280822942",
-          "net_estimate_usdc": "-469.275868263280822942",
+          "gas_estimate_usd": "0.011096050192282588",
+          "net_estimate_usdc": "-463.127257050192282588",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:15Z"
+          "timestamp_utc": "2026-12-22T16:41:47Z"
         },
         {
           "route": "USDC-WETH-USDC",
           "buy_dex": "sushiswap-v3",
           "sell_dex": "aerodrome-cl",
           "principal_usdc": "10000",
-          "intermediate_weth": "6.519432547111049216",
-          "final_usdc": "9530.884446",
+          "intermediate_weth": "6.502443403921342464",
+          "final_usdc": "9535.906487",
           "flash_fee_estimate_usdc": "5",
-          "gas_estimate_usd": "0.017723150374188062",
-          "net_estimate_usdc": "-474.133277150374188062",
+          "gas_estimate_usd": "0.018238529036941570",
+          "net_estimate_usdc": "-469.111751529036941570",
           "status": "not_profitable_after_estimated_costs",
           "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
           "quote_provider": "KyberSwap Aggregator",
-          "timestamp_utc": "2026-12-22T08:48:21Z"
+          "timestamp_utc": "2026-12-22T16:41:52Z"
         }
       ],
       "errors": [],
       "best_estimate": {
         "route": "USDC-WETH-USDC",
-        "buy_dex": "pancake-v3",
-        "sell_dex": "uniswapv3",
+        "buy_dex": "uniswapv3",
+        "sell_dex": "pancake-v3",
         "principal_usdc": "10000",
-        "intermediate_weth": "6.804532511711008896",
-        "final_usdc": "9979.722683",
+        "intermediate_weth": "6.78963061331746304",
+        "final_usdc": "9983.726229",
         "flash_fee_estimate_usdc": "5",
-        "gas_estimate_usd": "0.014947550061232295",
-        "net_estimate_usdc": "-25.292264550061232295",
+        "gas_estimate_usd": "0.014028757571607776",
+        "net_estimate_usdc": "-21.287799757571607776",
         "status": "not_profitable_after_estimated_costs",
         "quote_method": "source-filtered sequential quotes; not an atomic flash-loan simulation",
         "quote_provider": "KyberSwap Aggregator",
-        "timestamp_utc": "2026-12-22T08:48:16Z"
+        "timestamp_utc": "2026-12-22T16:41:42Z"
       },
       "warning": "Sequential API quotes are not atomic execution. Positive estimates are not proof of flash-loan profit; verify exact pools, calldata, liquidity, and gas with a pinned-block fork simulation."
     }
@@ -286,14 +271,14 @@
         "WETH",
         "USDC"
       ],
-      "intermediate_amount": "10010.52342517184536612",
+      "intermediate_amount": "10015.767843167707293414",
       "intermediate_symbol": "DAI",
-      "weth_amount": "6.812337072909367968",
-      "final_usdc": "9995.187196",
+      "weth_amount": "6.788066981713044544",
+      "final_usdc": "9993.957724",
       "flash_fee_estimate_usdc": "5",
-      "gas_estimate_usd": "0.094162334981171368",
-      "net_estimate_usdc": "-9.906966334981171368",
-      "net_return_percent": "-0.0990696633498117136800",
+      "gas_estimate_usd": "0.097814237027637255",
+      "net_estimate_usdc": "-11.140090237027637255",
+      "net_return_percent": "-0.1114009023702763725500",
       "status": "not_profitable_after_estimated_costs",
       "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
       "dex_sources_by_leg": [
@@ -303,35 +288,34 @@
           "ghost",
           "maverick-v2",
           "pancake-v3",
-          "sushiswap-v3",
+          "quickswap-v4",
           "uniswap-v4",
           "uniswapv3"
         ],
         [
           "aero-cl",
           "aerodrome",
+          "aerodrome-cl",
           "forte-amm",
           "ghost",
           "kipseli-prop",
           "kyberswap-limit-order-v2",
           "lunarbase",
+          "manta-prop",
           "maverick-v2",
-          "metric-propamm",
-          "metric-propamm/kipseli-prop",
-          "pancake-v3",
-          "quickswap-v4",
-          "sectorone-v20",
-          "syntropia-prop",
+          "uniswap-v4",
+          "uniswap-v4-fairflow",
           "uniswapv3"
         ],
         [
-          "dodo-dpp",
-          "hanji",
-          "metric-propamm/dodo-dpp"
+          "aero-cl",
+          "kipseli-prop",
+          "manta-prop",
+          "metric-propamm/kipseli-prop"
         ]
       ],
       "quote_method": "three sequential aggregate quotes; not an atomic flash-loan simulation",
-      "timestamp_utc": "2026-12-22T08:48:25Z"
+      "timestamp_utc": "2026-12-22T16:41:57Z"
     },
     {
       "route": "USDC-USDT-WETH-USDC",
@@ -341,52 +325,53 @@
         "WETH",
         "USDC"
       ],
-      "intermediate_amount": "10015.780606",
+      "intermediate_amount": "10015.57145",
       "intermediate_symbol": "USDT",
-      "weth_amount": "6.815092718788935525",
-      "final_usdc": "9999.296337",
+      "weth_amount": "6.791439802399819232",
+      "final_usdc": "9998.261393",
       "flash_fee_estimate_usdc": "5",
-      "gas_estimate_usd": "0.053310129848792831",
-      "net_estimate_usdc": "-5.756973129848792831",
-      "net_return_percent": "-0.0575697312984879283100",
+      "gas_estimate_usd": "0.079873075463896286",
+      "net_estimate_usdc": "-6.818480075463896286",
+      "net_return_percent": "-0.0681848007546389628600",
       "status": "not_profitable_after_estimated_costs",
       "quote_provider": "KyberSwap Aggregator (aggregated DEX liquidity)",
       "dex_sources_by_leg": [
         [
           "aero-cl",
+          "aerodrome",
           "aerodrome-cl",
           "ghost",
+          "metric-propamm",
+          "quickswap-v4",
+          "solidly-v3",
           "uniswap-v4",
-          "uniswap-v4-fairflow",
-          "uniswapv3"
+          "uniswap-v4-fairflow"
         ],
         [
           "aero-cl",
           "aerodrome-cl",
           "forte-amm",
           "ghost",
-          "hanji",
           "kipseli-prop",
           "lunarbase",
-          "metric-propamm",
-          "pmm-13",
-          "pmm-2",
+          "manta-prop",
           "quickswap-v4",
           "sectorone-v20",
-          "syntropia-prop",
           "uniswap-v4",
           "uniswap-v4-fairflow"
         ],
         [
-          "dodo-dpp",
-          "hanji",
-          "metric-propamm/dodo-dpp"
+          "aero-cl",
+          "kipseli-prop",
+          "manta-prop",
+          "pmm-2",
+          "syntropia-prop"
         ]
       ],
       "quote_method": "three sequential aggregate quotes; not an atomic flash-loan simulation",
-      "timestamp_utc": "2026-12-22T08:48:29Z"
+      "timestamp_utc": "2026-12-22T16:42:01Z"
     }
   ],
-  "github_run_id": "51014505729",
-  "github_run_number": "53"
+  "github_run_id": "51112665148",
+  "github_run_number": "54"
 }
